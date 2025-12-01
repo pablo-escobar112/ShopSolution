@@ -1,0 +1,150 @@
+﻿<Window x:Class="Presentation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Presentation"
+        Title="{Binding ShopName, Mode=OneWay}" 
+        Height="700" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="{Binding ShopName, Mode=OneWay}" 
+                   FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"
+                   Margin="0,0,0,10"/>
+
+        <!-- Products List -->
+        <GroupBox Grid.Row="1" Header="Products List" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ListBox Name="ProductsListBox" 
+                         ItemsSource="{Binding ProductList, Mode=OneWay}"
+                         SelectionMode="Single"
+                         Margin="5">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="5">
+                                <TextBlock Text="{Binding ProductDisplay, Mode=OneWay}"/>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5">
+                    <Button Content="Add Product" Click="AddButton_Click" Margin="5" Padding="10,5"/>
+                    <Button Content="Delete Selected" Click="DeleteButton_Click" Margin="5" Padding="10,5"/>
+                </StackPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- Selected Product Details -->
+        <GroupBox Grid.Row="2" Header="Product Details" 
+                  DataContext="{Binding ElementName=ProductsListBox, Path=SelectedItem}"
+                  Margin="0,0,0,10">
+            <Grid Margin="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Name:" Margin="5"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ProductName, Mode=TwoWay}" 
+                         Margin="5" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Price:" Margin="5"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ProductPrice, Mode=TwoWay}" 
+                         Margin="5" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Quantity:" Margin="5"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding ProductQuantity, Mode=TwoWay}" 
+                         Margin="5" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Store:" Margin="5"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ProductStore, Mode=TwoWay}" 
+                         Margin="5" VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Total Cost:" Margin="5"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding TotalItemCost, StringFormat=C, Mode=OneWay}" 
+                           Margin="5" VerticalAlignment="Center" FontWeight="Bold"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Analytics -->
+        <GroupBox Grid.Row="3" Header="Store Analytics">
+            <Grid Margin="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Column: Total cost by store -->
+                <GroupBox Grid.Column="0" Header="Total Cost by Store" Margin="0,0,5,0">
+                    <ListBox ItemsSource="{Binding TotalCostByStore, Mode=OneWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="5">
+                                    <TextBlock Text="{Binding Key, Mode=OneWay}" FontWeight="Bold" Width="150"/>
+                                    <TextBlock Text="{Binding Value, StringFormat=C, Mode=OneWay}" 
+                                               Foreground="Green" Margin="10,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </GroupBox>
+
+                <!-- Right Column: Stores with minimal assortment -->
+                <GroupBox Grid.Column="1" Header="Stores with Minimal Assortment" Margin="5,0,0,0">
+                    <ListBox ItemsSource="{Binding StoresWithMinimalAssortment, Mode=OneWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Mode=OneWay}" Margin="5" Foreground="Red"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </GroupBox>
+            </Grid>
+        </GroupBox>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="4" Margin="0,10,0,0">
+            <StatusBarItem>
+                <TextBlock>
+                    <Run Text="Total Cost: "/>
+                    <Run Text="{Binding TotalOverallCost, StringFormat=C, Mode=OneWay}" FontWeight="Bold"/>
+                </TextBlock>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock>
+                    <Run Text="Total Products: "/>
+                    <Run Text="{Binding TotalProductCount, Mode=OneWay}" FontWeight="Bold"/>
+                </TextBlock>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <Button Content="Save" Click="SaveButton_Click" Margin="5" Padding="10,5"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <Button Content="Refresh" Click="RefreshButton_Click" Margin="5" Padding="10,5"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
